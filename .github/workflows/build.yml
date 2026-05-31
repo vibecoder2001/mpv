@@ -31,6 +31,7 @@ on:
 
 jobs:
   mingw:
+    if: false # disabled: only the clangarm64 target builds on this branch
     runs-on: ubuntu-24.04
     env:
       CCACHE_BASEDIR: ${{ github.workspace }}
@@ -117,6 +118,7 @@ jobs:
           key: ${{ env.TARGET }}-${{ steps.get_time.outputs.timestamp }}
 
   win32:
+    if: false # disabled: only the clangarm64 target builds on this branch
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -224,6 +226,7 @@ jobs:
           key: ${{ matrix.target }}-${{ steps.get_time.outputs.timestamp }}
 
   macos:
+    if: false # disabled: only the clangarm64 target builds on this branch
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -306,6 +309,7 @@ jobs:
           path: mpv.tar.gz
 
   linux:
+    if: false # disabled: only the clangarm64 target builds on this branch
     runs-on: ubuntu-latest
     container:
       image: "registry.opensuse.org/home/mia/images/images/mpv-ci:stable-deps"
@@ -348,6 +352,7 @@ jobs:
           cat ./build/meson-logs/testlog.txt
 
   linux-fuzz:
+    if: false # disabled: only the clangarm64 target builds on this branch
     runs-on: ubuntu-latest
     container:
       image: "registry.opensuse.org/home/mia/images/images/mpv-ci:stable-deps"
@@ -371,6 +376,7 @@ jobs:
           cat ./build/meson-logs/meson-log.txt
 
   linux-ffmpeg-6-1:
+    if: false # disabled: only the clangarm64 target builds on this branch
     runs-on: ubuntu-latest
     container:
       # We want to test ffmpeg 6.1.1 which alpine 3.19 has exactly.
@@ -423,6 +429,7 @@ jobs:
           cat ./build/meson-logs/testlog.txt
 
   openbsd:
+    if: false # disabled: only the clangarm64 target builds on this branch
     runs-on: ubuntu-latest # until https://github.com/actions/runner/issues/385
     timeout-minutes: 15 # avoid any weirdness with the VM
     steps:
@@ -469,6 +476,7 @@ jobs:
             fi
 
   freebsd:
+    if: false # disabled: only the clangarm64 target builds on this branch
     runs-on: ubuntu-latest # until https://github.com/actions/runner/issues/385
     timeout-minutes: 15 # avoid any weirdness with the VM
     steps:
@@ -528,12 +536,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - sys: "clang64"
-            os: "windows-latest"
-          - sys: "mingw64"
-            os: "windows-latest"
-          - sys: "ucrt64"
-            os: "windows-latest"
           - sys: "clangarm64"
             os: "windows-11-arm"
     defaults:

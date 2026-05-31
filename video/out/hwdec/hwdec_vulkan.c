@@ -102,8 +102,14 @@ static int vulkan_init(struct ra_hwdec *hw)
     AVVulkanDeviceContext *device_hwctx = device_ctx->hwctx;
 
     device_ctx->user_opaque = (void *)vk->vulkan;
+    // lock_queue/unlock_queue are deprecated in newer libavutil in favour of
+    // per-queue-family locking, but remain functional. Suppress the warning so
+    // -Werror builds against recent FFmpeg keep working.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
     device_hwctx->lock_queue = lock_queue;
     device_hwctx->unlock_queue = unlock_queue;
+#pragma GCC diagnostic pop
     device_hwctx->get_proc_addr = vk->vkinst->get_proc_addr;
     device_hwctx->inst = vk->vkinst->instance;
     device_hwctx->phys_dev = vk->vulkan->phys_device;
