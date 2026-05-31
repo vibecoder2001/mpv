@@ -1401,6 +1401,20 @@ if features['d3d-hwaccel'] and features['d3d11']
     sources += files('video/out/d3d11/hwdec_d3d11va.c')
 endif
 
+rkmpp_mft = get_option('rkmpp-mft').require(
+    win32,
+    error_message: 'rkmpp-mft requires win32',
+)
+features += {'rkmpp-mft': rkmpp_mft.allowed()}
+if features['rkmpp-mft']
+    sources += files('video/decode/vd_rkmpp.c')
+    # MF runtime + GUID symbols. ole32 / uuid are already in
+    # win32_desktop_libs above but listing here keeps the link line
+    # explicit for uwp builds and is harmless on duplicates.
+    dependencies += [cc.find_library('mfplat', required: true),
+                     cc.find_library('mfuuid', required: true)]
+endif
+
 d3d9_hwaccel = get_option('d3d9-hwaccel').require(
     features['d3d-hwaccel'],
     error_message: 'd3d-hwaccel was not found!',

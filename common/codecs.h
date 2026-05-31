@@ -24,6 +24,11 @@ struct mp_decoder_entry {
     const char *codec;          // name of the codec (e.g. "mp3")
     const char *decoder;        // decoder name (e.g. "mp3float")
     const char *desc;           // human readable description
+    // Driver that owns this entry. NULL means "the default driver passed
+    // to reinit_decoder() (vd_lavc for video, ad_lavc for audio)" — kept
+    // for backwards compat with mp_add_decoder() callers that don't know
+    // their own driver pointer (e.g. ad_lavc's add_decoders).
+    const void *driver;
 };
 
 struct mp_decoder_list {

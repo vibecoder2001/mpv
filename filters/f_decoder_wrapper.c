@@ -47,6 +47,8 @@
 
 #include "demux/stheader.h"
 
+#include "config.h"
+
 #include "f_async_queue.h"
 #include "f_decoder_wrapper.h"
 #include "f_demux_in.h"
@@ -381,10 +383,28 @@ static void decf_destroy(struct mp_filter *f)
     mp_frame_unref(&p->decoded_coverart);
 }
 
+// Stamp the driver pointer on every entry added by the most recent
+// add_decoders() call (and any prior entry that lacked one).
+static void stamp_driver(struct mp_decoder_list *list, int from,
+                         const struct mp_decoder_fns *drv)
+{
+    for (int i = from; i < list->num_entries; i++) {
+        if (!list->entries[i].driver)
+            list->entries[i].driver = drv;
+    }
+}
+
 struct mp_decoder_list *video_decoder_list(void)
 {
     struct mp_decoder_list *list = talloc_zero(NULL, struct mp_decoder_list);
+    int n = list->num_entries;
     vd_lavc.add_decoders(list);
+    stamp_driver(list, n, &vd_lavc);
+#if HAVE_RKMPP_MFT
+    n = list->num_entries;
+    vd_rkmpp.add_decoders(list);
+    stamp_driver(list, n, &vd_rkmpp);
+#endif
     return list;
 }
 
@@ -438,8 +458,14 @@ static bool reinit_decoder(struct priv *p)
         return false;
 
     if (!list) {
-        struct mp_decoder_list *full = talloc_zero(NULL, struct mp_decoder_list);
-        driver->add_decoders(full);
+        // Use the type-specific aggregator so secondary drivers (e.g.
+        // vd_rkmpp) get included; their entries carry their own .driver
+        // pointer, dispatched per-entry below.
+        struct mp_decoder_list *full = p->codec->type == STREAM_VIDEO
+            ? video_decoder_list()
+            : talloc_zero(NULL, struct mp_decoder_list);
+        if (p->codec->type != STREAM_VIDEO)
+            driver->add_decoders(full);
         const char *codec = p->codec->codec;
         if (codec && strcmp(codec, "null") == 0)
             codec = fallback;
@@ -451,9 +477,10 @@ static bool reinit_decoder(struct priv *p)
 
     for (int n = 0; n < list->num_entries; n++) {
         struct mp_decoder_entry *sel = &list->entries[n];
+        const struct mp_decoder_fns *drv = sel->driver ? sel->driver : driver;
         MP_VERBOSE(p, "Opening decoder %s\n", sel->decoder);
 
-        p->decoder = driver->create(p->decf, p->codec, sel->decoder);
+        p->decoder = drv->create(p->decf, p->codec, sel->decoder);
         if (p->decoder) {
             p->codec->decoder = talloc_strdup(p, sel->decoder);
             p->codec->decoder_desc = talloc_strdup(p, sel->desc && sel->desc[0] ? sel->desc : NULL);

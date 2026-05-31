@@ -40,6 +40,9 @@ static void add_new(struct mp_decoder_list *to, struct mp_decoder_entry *entry,
     if (!entry || (codec && strcmp(entry->codec, codec) != 0))
         return;
     mp_add_decoder(to, entry->codec, entry->decoder, entry->desc);
+    // Preserve the per-entry driver pointer through copies so
+    // f_decoder_wrapper.c can dispatch to non-lavc backends.
+    to->entries[to->num_entries - 1].driver = entry->driver;
 }
 
 // Select a decoder from the given list for the given codec. The selection

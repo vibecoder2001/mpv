@@ -107,6 +107,11 @@ extern const struct mp_decoder_fns vd_lavc;
 extern const struct mp_decoder_fns ad_lavc;
 extern const struct mp_decoder_fns ad_spdif;
 
+// Declared unconditionally so includers don't need config.h ordering;
+// the symbol is only emitted when HAVE_RKMPP_MFT is enabled in
+// video/decode/vd_rkmpp.c.
+extern const struct mp_decoder_fns vd_rkmpp;
+
 // Convenience wrapper for lavc based decoders. Treat lavc_state as private;
 // init to all-0 on init and resets.
 struct lavc_state {
